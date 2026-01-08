@@ -1,0 +1,1340 @@
+local storage = game:GetService("ReplicatedStorage"):WaitForChild("cAssets",9e9)
+local animationsFolder = storage:WaitForChild("KeyFrameSequences",9e9)
+
+
+local tweenService = game:GetService("TweenService")
+local AnimF = script.Parent.Anims
+local MenuF = script.Parent.MainFrame.MenuFrame
+local PlayerF = script.Parent.MainFrame.PlayerFrame
+local GuiToggle = script.Parent.MainFrame.PlayerFrame.PlayerBox
+
+local sideMenuButton = script.Button:Clone()
+local sideMenuTextBox = script.TextBox:Clone()
+local sideMenuLabel = script.Label:Clone()
+local sideMenuSliderButton = script.SliderButton:Clone()
+local sideMenuColorBlockButton = script.ColorBlockButton:Clone()
+
+local colorPickerModule = script.ColorPickerModule:Clone()
+local colorPicker = require(colorPickerModule)
+local colorPickerActive = false
+
+
+local ThighHighColor = Color3.fromRGB(255,255,255)
+local ThighHighStripeColor = Color3.fromRGB(0, 0, 0)
+local PantieColor = Color3.fromRGB(255,255,255)
+local BraColor = Color3.fromRGB(255,255,255)
+local ApronColor = Color3.fromRGB(0, 0, 0)
+
+
+local FramePos = {
+	["MenuFrame"] = {
+		["Closed"] = {
+			["TweenInfo"] = TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut);
+			["Position"] = UDim2.new(-0.141, 0,0.5, 0);
+		};
+		["Opened"] = {
+			["TweenInfo"] = TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut);
+			["Position"] = UDim2.new(0.14, 0,0.5, 0);
+		};
+	};
+	["PlayerFrame"] = {
+		["Closed"] = {
+			["TweenInfo"] = TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut);
+			["Position"] = UDim2.new(0.052, 0,0.5, 0);
+		};
+		["Opened"] = {
+			["TweenInfo"] = TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut);
+			["Position"] = UDim2.new(0.341, 0,0.5, 0);
+		}
+	}
+
+}
+
+MenuF.Position = FramePos.MenuFrame.Closed.Position
+PlayerF.Position = FramePos.PlayerFrame.Closed.Position
+
+function sendNotification(Title: string, Text: string, Duration: number)
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = Title;
+		Text = Text;
+		Duration = Duration
+	})
+	task.delay(0,function()
+		local notif = Instance.new("Sound")
+		notif.SoundId = "rbxassetid://7518627362"
+		notif.Volume = 0.7
+		game:GetService("SoundService"):PlayLocalSound(notif)
+		task.delay(5, function()
+			notif:Destroy()
+		end)
+	end)
+end
+coroutine.wrap(function()
+	while wait(math.random(60,330)) do
+		sendNotification("Reminder","Join the Server.",7)
+	end
+end)()
+
+function sendNotificationWithButtons(Title: string, Text: string, Duration: number, Button1: string, Button2: string, callback, callback2)
+	local Bindable = Instance.new("BindableFunction")
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = Title;
+		Text = Text;
+		Duration = Duration;
+		Button1 = Button1;
+		Button2 = Button2;		
+		Callback = Bindable
+	})
+	Bindable.OnInvoke = function (answer)
+		if answer == Button1 then
+			callback()
+		elseif answer == Button2 then
+			callback2()
+		end
+	end
+end
+
+function FilterPlayers(target)
+	local tar = nil
+	for _, Target in ipairs(game:GetService("Players"):GetPlayers()) do
+		if (string.lower(target) == string.sub(string.lower(Target.Name), 1, #target)) then --or (string.lower(target) == string.sub(string.lower(Target.DisplayName), 1, #target)) then
+			if tar == nil then
+				tar = Target
+			end
+		end
+	end
+	return tar
+end
+
+local animations = {
+	["Alvin"] = {};
+	["SoloBomboclart"] = {};
+	["SoloAlvin"] = {};
+	--["Bomboclart"] = {};
+}
+
+function sortAnimations(folder,tbl)
+	local temp = {}
+	for _, obj in pairs(folder:GetChildren()) do
+		if obj:IsA("KeyframeSequence") then
+			local name = tonumber(obj.Name)
+			table.insert(temp, tostring(name))
+		end
+	end
+	table.sort(temp,function(a,b)
+		return a < b
+	end)
+	for num,v in pairs(temp) do
+		if folder:FindFirstChild("Bread"..num) then
+			table.insert(tbl, folder["Bread"..num])
+		--[[else
+			print("Couldn't find: Sex"..num)]]
+		end
+	end
+	return true
+end
+sortAnimations(animationsFolder.Alvin, animations.Alvin)
+sortAnimations(animationsFolder.Solo.Bomboclart, animations.SoloBomboclart)
+sortAnimations(animationsFolder.Solo.Alvin, animations.SoloAlvin)
+
+
+local guiOpened = false
+
+local opendb = false
+
+GuiToggle.Activated:Connect(function()
+	if opendb then return end
+	if not guiOpened then
+		opendb = true
+		local tween1 = tweenService:Create(MenuF, FramePos.MenuFrame.Opened.TweenInfo, {Position = FramePos.MenuFrame.Opened.Position})
+		local tween2 = tweenService:Create(PlayerF, FramePos.PlayerFrame.Opened.TweenInfo, {Position = FramePos.PlayerFrame.Opened.Position})
+		tween1:Play()
+		tween2:Play()
+		tweenService:Create(GuiToggle, TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut), {Rotation = 180}):Play()
+		tween1.Completed:Wait()
+		guiOpened = true
+		opendb = false
+	elseif guiOpened then
+		opendb = true
+		local tween1 = tweenService:Create(MenuF, FramePos.MenuFrame.Closed.TweenInfo, {Position = FramePos.MenuFrame.Closed.Position})
+		local tween2 = tweenService:Create(PlayerF, FramePos.PlayerFrame.Closed.TweenInfo, {Position = FramePos.PlayerFrame.Closed.Position})
+		tween1:Play()
+		tween2:Play()
+		tweenService:Create(GuiToggle, TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut), {Rotation = 0}):Play()
+		tween1.Completed:Wait()
+		guiOpened = false
+		opendb = false
+	end
+end)
+
+local Player = game:GetService("Players").LocalPlayer
+local crossSignalRemote = Player:FindFirstChild("CrossSignalEvent") --Instance.new("BindableEvent",Player)
+if not crossSignalRemote then
+	crossSignalRemote = Instance.new("BindableEvent",Player)
+	crossSignalRemote.Name = "CrossSignalEvent"
+end
+
+storage.Remotes.Requestion.OnClientInvoke = function(dataType: string, data: string)
+	if dataType == "rejected" then
+		sendNotification("Request Denied","Your request to mate with @"..data.." has been declined.")
+	elseif dataType == "autorejected" then
+		sendNotification("Request Auto Denied", "@"..data.." Isn't taking requests at this time. \nTry again later.")
+	elseif dataType == "accepted" then
+		sendNotification("Request Accepted","Your request to mate with @"..data.." has been accepted.")
+	elseif dataType == "error" then
+		sendNotification("Request Error",data)
+	elseif dataType == "request" then
+		if not Player:GetAttribute("AutoDecline") then
+			sendNotificationWithButtons("Mate Request","You've been requested to mate with @"..data,25,"Accept","Decline",
+				function()
+					print("Accepted") 
+					if game:GetService("Players"):FindFirstChild(data) then
+						storage.Remotes.Requestion:InvokeServer("accepted",game:GetService("Players")[data])
+					end
+				end,
+				function() 
+					print("Declined") 
+					if game:GetService("Players"):FindFirstChild(data) then
+						storage.Remotes.Requestion:InvokeServer("declined",game:GetService("Players")[data])
+					end
+				end
+			)
+		elseif Player:GetAttribute("AutoDecline") then
+			storage.Remotes.Requestion:InvokeServer("autodeclined",game:GetService("Players")[data])
+		end
+	end
+end
+
+
+
+local TPLocation = CFrame.new(0,0,0)
+
+local bindable = Instance.new("BindableFunction")
+
+function createNotification2(Title: string, Text: string)
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = Title,
+		Text = Text,
+		Duration = 7,
+	})
+end
+
+bindable.OnInvoke = function(Button)
+
+	if Button == "Yes" then
+		Player.Character.HumanoidRootPart.CFrame = TPLocation
+	end
+
+end
+
+function createRequest(Player: Player)
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Room Teleport Request",
+		Text = "\"@"..Player.Name.."\" has requested you to come to their room. \n Do you accept?", --         Text = "\""..Player.DisplayName.." (@"..Player.Name..")\" has requested you to come to their room. \n Do you accept?",
+		Duration = 13,
+		Callback = bindable,
+		Button1 = "Yes",
+		Button2 = "No"
+	})
+end
+
+local disabledproxs = {}
+
+function proximityprompts(bool: boolean)
+	if bool == true then
+		for _,prompt in pairs(workspace:GetDescendants()) do
+			if prompt:IsA("ProximityPrompt") and prompt.Enabled == true then
+				prompt.Enabled = false
+				if not table.find(disabledproxs,prompt) then
+					table.insert(disabledproxs,prompt)
+				end
+			end
+		end
+	elseif bool == false then
+		for _,prompt in pairs(disabledproxs) do
+			if prompt:IsA("ProximityPrompt") then
+				prompt.Enabled = true
+			end
+		end
+	end
+end
+function usernametags(bool: boolean)
+	for _,oht in pairs(workspace:GetDescendants()) do
+		if oht:IsA("BillboardGui") and oht.Name == "Info" and oht:FindFirstChild("NameText") then
+			oht.Enabled = bool
+		end
+	end
+end
+
+storage.Remotes.RoomRequest.OnClientEvent:Connect(function(dictonary)
+
+	if dictonary.Function:lower() == "notify" then
+		createNotification2(dictonary.Title, dictonary.Text)
+	elseif dictonary.Function:lower() == "requesttp" then
+		if not Player:GetAttribute("AutoDecline") then
+			TPLocation = dictonary.RoomTPLocation
+			createRequest(dictonary.Who)
+		end
+	end
+
+end)
+
+storage.Remotes.Data.OnClientInvoke = function(dictonary)
+
+	if dictonary.Function:lower() == "notify" then
+		sendNotification(dictonary.Title, dictonary.Text,7)
+	end
+
+end
+
+function removespaces(str)
+	return str:gsub(" ","")
+end
+
+local cumCooldown = false
+
+
+--// Morphs and accessories
+local Popups = script.Parent.Popups
+local MorphButtons = Popups.Morphs.Main
+MorphButtons.M.MouseButton1Click:Connect(function()
+	storage.Remotes.Morph:FireServer("Alvin")
+end)
+MorphButtons.MA.MouseButton1Click:Connect(function()
+	storage.Remotes.Morph:FireServer("AlvinAbs")
+end)
+MorphButtons.F.MouseButton1Click:Connect(function()
+	storage.Remotes.Morph:FireServer("Bomboclart")
+end)
+MorphButtons.FB.MouseButton1Click:Connect(function()
+	storage.Remotes.Morph:FireServer("Stairs")
+end)
+MorphButtons.FT.MouseButton1Click:Connect(function()
+	storage.Remotes.Morph:FireServer("Headset")
+end)
+MorphButtons.DM.MouseButton1Click:Connect(function()
+	storage.Remotes.Morph:FireServer("Pila")
+end)
+
+
+--// Rooms
+local rooms = game:GetService("ReplicatedStorage"):WaitForChild("Houses")
+local RoomSelection = Popups.Room.Main
+local RoomCreator = RoomSelection.Rframe.Room
+local RoomNumber = 1
+
+RoomSelection.Two.MouseButton1Click:Connect(function()
+		if RoomNumber == 1 then
+			RoomNumber = 2
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715926847"
+		elseif RoomNumber == 2 then
+			RoomNumber = 3
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715926422"
+		elseif RoomNumber == 3 then
+			RoomNumber = 4	
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715930225"
+		elseif RoomNumber == 4 then
+			RoomNumber = 5
+
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715931716"
+		elseif RoomNumber == 5 then
+			RoomNumber = 6	
+
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715934514"
+		elseif RoomNumber == 6 then
+			RoomNumber = 7
+
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715936670"
+		end
+	end)
+
+RoomSelection.One.MouseButton1Click:Connect(function()
+		if RoomNumber == 7 then
+			RoomNumber = 6
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715934514"
+		elseif RoomNumber == 6 then
+			RoomNumber = 5	
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715931716"
+		elseif RoomNumber == 5 then
+			RoomNumber = 4
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715930225"
+		elseif RoomNumber == 4 then
+			RoomNumber = 3
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715926422"
+		elseif RoomNumber == 3 then
+			RoomNumber = 2	
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715926847"
+		elseif RoomNumber == 2 then
+			RoomNumber = 1
+			RoomCreator.Image = "http://www.roblox.com/asset/?id=17715920819"
+		end
+	end)
+RoomCreator.Parent.Room.MouseButton1Click:Connect(function()
+		for _,room in pairs(rooms:GetChildren()) do
+			local roomName = RoomNumber
+		    local roomva = Player:FindFirstChild("Room")
+			if roomva then
+				sendNotification("Error","You already have a Room. \nTry again once you delete your old Room!",7)
+			elseif not roomva then
+			storage.Remotes.Room:FireServer("Spawn",roomName)
+		end
+	end
+end)
+
+RoomSelection.TP.MouseButton1Click:Connect(function()
+	local roomva = Player:FindFirstChild("Room")
+	if not roomva then
+		sendNotification("Error","You don't have a room created. \nTry again once you have a room created!",7)
+	elseif roomva then
+		storage.Remotes.Room:FireServer("Teleport")
+	end
+end)
+
+RoomSelection.Delete.MouseButton1Click:Connect(function()
+	local roomva = Player:FindFirstChild("Room")
+	if not roomva then
+		sendNotification("Error","You don't have a room created. \nTry again once you have a room created!",7)
+	elseif roomva then
+		storage.Remotes.Room:FireServer("Delete")
+	end
+end)
+
+RoomSelection.Leave.MouseButton1Click:Connect(function()
+	local roomva = Player:FindFirstChild("Room")
+	if not roomva then
+		sendNotification("Error","You aren't in a room. \nTry again once you're in a room!",7)
+	elseif roomva then
+		storage.Remotes.Refresh:FireServer(true)
+	end
+end)
+
+local cdref =false
+MenuF.Parent.MenuFrame.Background.Buttons.Button4.Button.MouseButton1Click:Connect(function()
+	if cdref then return end
+	cdref = true
+	storage.Remotes.Refresh:FireServer()
+	task.delay(5, function()
+		if cdref == true then
+			cdref = false
+		end
+	end)
+end)
+
+local rqdb = false
+
+RoomSelection.Inv.MouseButton1Click:Connect(function()
+	local textbox = RoomSelection.TextBox
+	if rqdb then sendNotification("Failure To Reuqest","You've been rate-limited. \nPlease wait 10 seconds to request again.",10) return end
+	local rquestedPlayer = FilterPlayers(textbox.Text)
+	if rquestedPlayer ~= nil then
+		if rquestedPlayer == Player then
+			sendNotification("Request Failure","You cannot request yourself.")
+			return
+		end
+		sendNotification("Request Sent","Your Room Request has been sent to @"..rquestedPlayer.Name..".")
+		storage.Remotes.RoomRequest:FireServer(rquestedPlayer.Name)
+		rqdb = true
+		wait(10)
+		rqdb = false
+	elseif rquestedPlayer == nil then
+
+	end
+end)
+
+--/ Bots and Requests
+
+
+
+local RequestFrame = Popups.Bot.Main
+local RequestInput = RequestFrame.b
+local rqdb = false
+
+
+RequestFrame.RequestPlayer.MouseButton1Click:Connect(function()
+	if rqdb then sendNotification("Request Failure","You've been rate-limited. \nPlease wait 10 seconds to request again.",10) return end
+	if not Player.Character:GetAttribute("IsAlvin") and not Player.Character:GetAttribute("IsBomboclart") then sendNotification("Request Failure","You must be morphed to request. \nTry again once you've morphed.",7) return end
+
+	local RequestInput = FilterPlayers(RequestInput.Text)
+	if RequestInput ~= nil then
+		if RequestInput == Player then
+			sendNotification("Request Failure","You cannot request yourself.")
+			return
+		end
+		if not RequestInput.Character:GetAttribute("IsAlvin") and not RequestInput.Character:GetAttribute("IsBomboclart") then
+			sendNotification("Request Failure","Requested player must be morphed to get your  request. \nTry again on someone who is morphed.")
+			return
+		end
+
+		sendNotification("Request Sent","Your request to mate has been sent to @"..RequestInput.Name..".")
+		storage.Remotes.Requestion:InvokeServer("request",RequestInput)
+		rqdb = true
+		wait(10)
+		rqdb = false
+	elseif RequestInput == nil then
+		sendNotification("Failure To Request","There will no players found with that username. \nPlease re-enter the name and try again.")
+	end
+end)
+
+
+local SoloSession = RequestFrame.SoloSession
+local rqdb2 = false
+
+SoloSession.MouseButton1Click:Connect(function()
+	storage.Remotes.SoloSession:FireServer("")
+	rqdb2 = true
+	wait(10)
+	rqdb2 = false
+end)
+
+local currentBotMorph = "Alvin"
+
+
+local BotMorphs = {
+	{ display = "M ♂️",  key = "Alvin" },
+	{ display = "F ♀️",   key = "Bomboclart" },
+	{ display = "FB ♀️♂️", key = "Stairs" },
+	{ display = "FT ⚧️",   key = "Headset" },
+}
+
+local morphIndex = 1
+local currentBotMorph = BotMorphs[morphIndex].key
+RequestFrame.BotGender.Text = BotMorphs[morphIndex].display
+
+
+RequestFrame.Up.MouseButton1Click:Connect(function()
+	morphIndex += 1
+	if morphIndex > #BotMorphs then
+		morphIndex = 1
+	end
+
+	currentBotMorph = BotMorphs[morphIndex].key
+	RequestFrame.BotGender.Text = BotMorphs[morphIndex].display
+end)
+
+
+RequestFrame.Down.MouseButton1Click:Connect(function()
+	morphIndex -= 1
+	if morphIndex < 1 then
+		morphIndex = #BotMorphs
+	end
+
+	currentBotMorph = BotMorphs[morphIndex].key
+	RequestFrame.BotGender.Text = BotMorphs[morphIndex].display
+end)
+
+
+local onTopStatus = "You"
+RequestFrame.Checkbox1.c.MouseButton1Click:Connect(function()
+	if onTopStatus == "You" then
+		RequestFrame.Checkbox1.c.ImageTransparency = 0
+		onTopStatus = "Bot"
+	elseif onTopStatus == "Bot" then
+		onTopStatus = "You"
+		RequestFrame.Checkbox1.c.ImageTransparency = 1
+	end
+end)
+
+local BotInput = RequestFrame.a
+local bcdd = false
+
+RequestFrame.BotCreator.MouseButton1Click:Connect(function()
+	if bcdd then return end
+	if not Player.Character:GetAttribute("IsAlvin") and not Player.Character:GetAttribute("IsBomboclart") then sendNotification("Bot Creation Failure","You must be morphed to create a bot. \nTry again once you've morphed.",7) return end
+	if Player.Character:GetAttribute("HasBot") then sendNotification("Bot Creation Failure","You already have a bot created. \nReset to make a new one.",7) return end
+	bcdd = true
+	local bgyes = false
+	if onTopStatus == "Bot" then bgyes = true end
+	storage.Remotes.Bot:InvokeServer(BotInput.Text, currentBotMorph, bgyes)
+	Player.Character:SetAttribute("HasBot",true)
+	wait(1)
+	bcdd = false
+end)
+
+--// Animations
+local AnimSpeed = AnimF.MENU.BACK.FRAME1.TextBox
+AnimSpeed.FocusLost:Connect(function()
+	if not tonumber(AnimSpeed.Text) then AnimSpeed.Text = "" sendNotification("Animation Speed Failure","Text must be a number and within the minimum of 0.5 to maximum 7.",7) return end
+	if Player.Character:GetAttribute("IsDoingTheDeed") and Player.Character:GetAttribute("IsMaster") then
+		crossSignalRemote:Fire("Speed",tonumber(AnimSpeed.Text))
+	elseif not Player.Character:GetAttribute("IsDoingTheDeed") then
+		sendNotification("Animation Speed Failure","You must be morphed and having sex to change your animation speed. \nTry again when you're doing it correctly.",7)
+	elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsMaster") then
+		sendNotification("Animation Speed Failure","It seems you're the sub. \nAnimation Speed can only be changed by the dom.",7)
+	end
+end)
+AnimSpeed:GetPropertyChangedSignal("Text"):Connect(function()
+	if AnimSpeed.Text:len() >= 3 then AnimSpeed.Text = string.sub(AnimSpeed.Text, 1, 3) end
+end)
+
+AnimF.MENU.BACK.Transfer.MouseButton1Click:Connect(function()
+	if Player.Character:GetAttribute("HasBot") then
+		sendNotification("Dominance Failure","You cannot do this with a bot.")
+		return
+	end
+	if Player.Character:GetAttribute("IsDoingTheDeed") and Player.Character:GetAttribute("IsMaster") then
+		storage.Remotes.TransferDom:FireServer()
+		sendNotification("Dominance Transfer","Request has been processed. \nYour partner is now in control of the animations.")
+	elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsMaster") then
+		sendNotification("Dominance Failure","You cannot give dominance when you are not the dominate.")
+		return
+	end
+end)
+
+
+
+AnimF.MENU.BACK.Finish.MouseButton1Click:Connect(function()
+	if cumCooldown == true then sendNotification("Cum Button","You can only cum every 35 seconds.",7) return end
+	if Player.Character:GetAttribute("IsDoingTheDeed") and Player.Character:GetAttribute("IsMaster") then
+		cumCooldown = true
+		crossSignalRemote:Fire("Cum",true)
+		task.delay(35, function() if cumCooldown == true then cumCooldown = false sendNotification("Cum Button","Cum button is off cooldown!",7) end end)
+	elseif not Player.Character:GetAttribute("IsDoingTheDeed") then
+		sendNotification("Cum Button","You must be morphed and having sex to cum. \nTry again when you're doing it correctly.",7)
+	elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsMaster") then
+		sendNotification("Cum Button","It seems you're the sub. \nOnly the dom can do this.",7)
+	end
+end)
+
+local sideMenuScrolling = script.Parent.Anims.MENU.BACK.FRAME1.ScrollingFrame
+local label = sideMenuLabel:Clone()
+local label = sideMenuLabel:Clone()
+label.Text = "-Universal-"
+label.Parent = sideMenuScrolling
+local uc = false
+for i, obj in pairs(animations.Alvin) do
+	if animationsFolder.Stats.Misc[obj.Name]:FindFirstChild("AnimationName") then
+		if animationsFolder.Stats.Misc[obj.Name]:WaitForChild("AnimationType").Value:lower() == "universal" then
+			local button = sideMenuButton:Clone()
+			button.Text = animationsFolder.Stats.Misc[obj.Name]:WaitForChild("AnimationName").Value -- "#"..tostring(i)
+			button.Name = tostring(i)
+			button.Parent = sideMenuScrolling
+			button.Activated:Connect(function()
+				--print("activated "..button.Name.." | "..obj.Name)
+				if Player.Character:GetAttribute("IsDoingTheDeed") and Player.Character:GetAttribute("IsMaster") and not Player.Character:GetAttribute("IsSolo") and uc == false then
+					--print("animation changed")
+					crossSignalRemote:Fire("Animation",button.Name)
+					uc = true
+					wait(2)
+					uc = false
+				elseif not Player.Character:GetAttribute("IsDoingTheDeed") then
+					sendNotification("Animation Failure","You must be morphed and having sex to change your animation. \nTry again when you're doing it correctly.",7)
+				elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsMaster") then
+					sendNotification("Animation Failure","It seems you're the sub. \nAnimation can only be changed by the dom.",7)
+				end
+			end)
+		end
+	end		
+end
+local fc = false
+local label = sideMenuLabel:Clone()
+label.Text = "-F's♀️ Only-"
+label.Parent = sideMenuScrolling
+for i, obj in pairs(animations.Alvin) do
+	if animationsFolder.Stats.Misc[obj.Name]:FindFirstChild("AnimationName") then
+		if animationsFolder.Stats.Misc[obj.Name]:WaitForChild("AnimationType").Value:lower() == "bomboclart" then
+			local button = sideMenuButton:Clone()
+			button.Text = animationsFolder.Stats.Misc[obj.Name]:WaitForChild("AnimationName").Value -- "#"..tostring(i)
+			button.Name = tostring(i)
+			button.Parent = sideMenuScrolling
+			button.Activated:Connect(function()
+				--print("activated "..button.Name.." | "..obj.Name)
+				if Player.Character:GetAttribute("IsDoingTheDeed") and Player.Character:GetAttribute("IsMaster") and not Player.Character:GetAttribute("IsSolo") and fc == false then
+					--print("animation changed")
+					crossSignalRemote:Fire("Animation",button.Name)
+					fc = true
+					wait(2)
+					fc = false
+				elseif not Player.Character:GetAttribute("IsDoingTheDeed") then
+					sendNotification("Animation Failure","You must be morphed and having sex to change your animation. \nTry again when you're doing it correctly.",7)
+				elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsMaster") then
+					sendNotification("Animation Failure","It seems you're the sub. \nAnimation can only be changed by the dom.",7)
+				end
+			end)
+		end
+	end		
+end
+local sfc = false
+local label = sideMenuLabel:Clone()
+label.Text = "-Solo F'♀️ Only-"
+label.Parent = sideMenuScrolling
+for i, obj in pairs(animations.SoloBomboclart) do
+	if animationsFolder.Stats.BomboclartSoloMisc[obj.Name]:FindFirstChild("AnimationName") then
+		if animationsFolder.Stats.BomboclartSoloMisc[obj.Name]:WaitForChild("AnimationType").Value:lower() == "bomboclart" then
+			local button = sideMenuButton:Clone()
+			button.Text = animationsFolder.Stats.BomboclartSoloMisc[obj.Name]:WaitForChild("AnimationName").Value -- "#"..tostring(i)
+			button.Name = tostring(i)
+			button.Parent = sideMenuScrolling
+			button.Activated:Connect(function()
+				print("activated "..button.Name.." | "..obj.Name)
+				if Player.Character:GetAttribute("IsDoingTheDeed") and Player.Character:GetAttribute("IsMaster") and Player.Character:GetAttribute("IsSolo") and sfc == false then
+					--print("animation changed")
+					sfc = true
+					wait(2)
+					sfc = false
+					crossSignalRemote:Fire("Animation",button.Name)
+				elseif not Player.Character:GetAttribute("IsDoingTheDeed") then
+					sendNotification("Animation Failure","You must be morphed and having sex to change your animation. \nTry again when you're doing it correctly.",7)
+				elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsMaster") then
+					sendNotification("Animation Failure","It seems you're the sub. \nAnimation can only be changed by the dom.",7)
+				elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsSolo") then
+					sendNotification("Animation Failure","You cannot use this. \nAnimation can only be changed when in solo.",7)
+				end
+			end)
+		end
+	end		
+end
+
+-- FOR alvin SOLO, HELP ME PLSSS
+--[[local suc = false
+local label = sideMenuLabel:Clone()
+label.Text = "-Solo Alvin Only-"
+label.Parent = sideMenuScrolling
+for i, obj in pairs(animations.SoloAlvin) do
+	if animationsFolder.Stats.AlvinSoloMisc[obj.Name]:FindFirstChild("AnimationName") then
+		if animationsFolder.Stats.AlvinSoloMisc[obj.Name]:WaitForChild("AnimationType").Value:lower() == "alvin" then
+			local button = sideMenuButton:Clone()
+			button.Text = animationsFolder.Stats.AlvinSoloMisc[obj.Name]:WaitForChild("AnimationName").Value -- "#"..tostring(i)
+			button.Name = tostring(i)
+			button.Parent = sideMenuScrolling
+			button.Activated:Connect(function()
+				print("activated "..button.Name.." | "..obj.Name)
+				if Player.Character:GetAttribute("IsDoingTheDeed") and Player.Character:GetAttribute("IsMaster") and Player.Character:GetAttribute("IsSolo") and suc == false then
+					--print("animation changed")
+					suc = true
+					wait(2)
+					suc = false
+					crossSignalRemote:Fire("Animation",button.Name)
+				elseif not Player.Character:GetAttribute("IsDoingTheDeed") then
+					sendNotification("Animation Failure","You must be morphed and having sex to change your animation. \nTry again when you're doing it correctly.",7)
+				elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsMaster") then
+					sendNotification("Animation Failure","It seems you're the sub. \nAnimation can only be changed by the dom.",7)
+				elseif Player.Character:GetAttribute("IsDoingTheDeed") and not Player.Character:GetAttribute("IsSolo") then
+					sendNotification("Animation Failure","You cannot use this. \nAnimation can only be changed when in solo.",7)
+				end
+			end)
+		end
+	end		
+end
+]]--
+
+--/ Accesories
+local AccesorieScroller = MorphButtons.ScrollingFrame
+        local button = sideMenuButton:Clone()
+        button.Text = "Remove All Accessories"
+        button.Name = "RemoveAccessories"
+        button.Parent = AccesorieScroller
+        button.Activated:Connect(function()
+            storage.Remotes.Cosmetic:FireServer("clear","all")
+        end)
+        local button = sideMenuButton:Clone()
+        button.Text = "Remove Clothing"
+        button.Name = "RemoveAccessories2"
+        button.Parent = AccesorieScroller
+        button.Activated:Connect(function()
+            storage.Remotes.Cosmetic:FireServer("clear","clothing")
+        end)
+        local button = sideMenuButton:Clone()
+        button.Text = "Remove Marks"
+        button.Name = "RemoveAccessories3"
+        button.Parent = AccesorieScroller
+        button.Activated:Connect(function()
+            storage.Remotes.Cosmetic:FireServer("clear","marks")
+        end)
+        local button = sideMenuButton:Clone()
+        button.Text = "Remove Piercings"
+        button.Name = "RemoveAccessories4"
+        button.Parent = AccesorieScroller
+        button.Activated:Connect(function()
+            storage.Remotes.Cosmetic:FireServer("clear","piercings")
+        end)
+        local button = sideMenuButton:Clone()
+        button.Text = "Remove TH"
+        button.Name = "RemoveAccessories5"
+        button.Parent = AccesorieScroller
+        button.Activated:Connect(function()
+            storage.Remotes.Cosmetic:FireServer("clear","thighhighs")
+        end)
+        local button = sideMenuButton:Clone()
+        button.Text = "Remove PT"
+        button.Name = "RemoveAccessories6"
+        button.Parent = AccesorieScroller
+        button.Activated:Connect(function()
+	storage.Remotes.Cosmetic:FireServer("clear","Phone")
+        end)
+
+for _, obj in pairs(storage.Cosmetics.Bomboclart:GetChildren()) do 
+            if obj:IsA("Folder") then
+                local label = sideMenuLabel:Clone()
+                label.Text = "-"..obj.Name.."-"
+                label.Parent = AccesorieScroller
+
+                for _, obj2 in pairs(obj:GetChildren()) do				
+                    local button = sideMenuButton:Clone()
+                    button.Text = obj2.Name
+                    button.Name = obj2.Name
+                    button.Parent = AccesorieScroller
+                    button.Activated:Connect(function()
+				if not Player.Character:GetAttribute("IsAlvin") and not Player.Character:GetAttribute("IsBomboclart") then sendNotification("Clothing Failure","You must be morphed to equip a Accessory. \nTry again once you've morphed.",7) return end
+                        if Player.Character:GetAttribute("IsDoingTheDeed") then sendNotification("Clothing Failure","You cannot equip accessories at this time. \nTry again later.") return end
+                        if obj.Name:lower() == "piercings" then
+					if not Player.Character:GetAttribute("IsBomboclart") and not Player.Character:GetAttribute("IsHeadset") then sendNotification("Clothing Failure","You must be a F ♀️ or M ♂️ to equip this accessory.",7) return end
+                            --if Player.Character:GetAttribute("PiercingApplied") then sendNotification("Accessory Failure","You already have a Piercing applied. \nRemove accessories to equip another. \nPiercing Limit: 1 Per Character") return end
+                            if Player.Character:GetAttribute("ClothingApplied") then sendNotification("Accessory Failure","You cannot equip a Piercing with Clothing. \nRemove accessories to equip another.") return end
+                            storage.Remotes.Cosmetic:FireServer("piercing", obj2.Name)
+                        elseif obj.Name:lower() == "marks" then
+					if not Player.Character:GetAttribute("IsBomboclart") and not Player.Character:GetAttribute("IsHeadset") and not Player.Character:GetAttribute("IsStairs") then sendNotification("Clothing Failure","You must be a Bomboclart, Headset, Or Stairs to equip this accessory.",7) return end
+                            if Player.Character:GetAttribute("MarkApplied") then sendNotification("Accessory Failure","You already have a Mark applied. \nRemove accessories to equip another. \nMark Limit: 1 Per Character") return end
+                            storage.Remotes.Cosmetic:FireServer("mark", obj2.Name)
+                        elseif obj.Name:lower() == "clothing" then
+					if not Player.Character:GetAttribute("IsBomboclart") then sendNotification("Clothing Failure","You must be a F ♀️ to equip this accessory.",7) return end
+                            if Player.Character:GetAttribute("ClothingApplied") then sendNotification("Accessory Failure","You already have Clothing applied. \nRemove accessories to equip another. \nClothing Limit: 1 Per Character") return end
+                            storage.Remotes.Cosmetic:FireServer(obj.Name, obj2.Name)
+                        elseif obj.Name:lower() == "thighhighs" then
+					if not Player.Character:GetAttribute("IsBomboclart") and not Player.Character:GetAttribute("IsHeadset") and not Player.Character:GetAttribute("IsStairs") then sendNotification("Clothing Failure","You must be a Bomboclart, Headset, Or Stairs to equip this accessory.",7) return end
+                            --if Player.Character:GetAttribute("ThighHighApplied") then sendNotification("Accessory Failure","You already have Thigh Highs applied. \nRemove accessories to equip another. \nClothing Limit: 1 Per Character") return end
+                            local colorToSend
+                            if obj2.Name == "Default" then colorToSend = ThighHighColor elseif obj2.Name == "Stripes" then colorToSend = ThighHighStripeColor end
+                            storage.Remotes.Cosmetic:FireServer(obj.Name, obj2.Name,colorToSend)
+                        end
+                    end)
+                end
+
+            end
+        end
+for _, obj in pairs(storage.Cosmetics.Alvin:GetChildren()) do 
+            if obj:IsA("Folder") then
+                local label = sideMenuLabel:Clone()
+                label.Text = "-"..obj.Name.."-"
+                label.Parent = AccesorieScroller
+
+                for _, obj2 in pairs(obj:GetChildren()) do
+                    local button = sideMenuButton:Clone()
+                    button.Text = obj2.Name
+                    button.Name = obj2.Name
+                    button.Parent = AccesorieScroller
+                    button.Activated:Connect(function()
+				if not Player.Character:GetAttribute("IsAlvin") and not Player.Character:GetAttribute("IsBomboclart") then sendNotification("Clothing Failure","You must be morphed to equip a Accessory. \nTry again once you've morphed.",7) return end
+                        if Player.Character:GetAttribute("IsDoingTheDeed") then sendNotification("Clothing Failure","You cannot equip accessories at this time. \nTry again later.") return end
+				if obj.Name:lower() == "phone" then
+					if not Player.Character:GetAttribute("IsAlvin") and not Player.Character:GetAttribute("IsHeadset") and not Player.Character:GetAttribute("IsStairs") then sendNotification("Clothing Failure","You must be a Bomboclart, Headset, Or Stairs to equip this accessory.",7) return end
+					if Player.Character:GetAttribute("PhoneApplied") then sendNotification("Accessory Failure","You cannot equip multiple Penis Types. \nRemove Penis Type to equip another.") return end
+					storage.Remotes.Cosmetic:FireServer("phone", obj2.Name)
+                        end
+                    end)
+                 end
+	         end
+end 
+
+
+local indicatorPos1 = UDim2.new(0.683, 0, 0.5, 0)
+local indicatorPos2 = UDim2.new(0.923, 0, 0.5, 0)
+
+local ti1 = TweenInfo.new(0.2,Enum.EasingStyle.Linear, Enum.EasingDirection.InOut)
+
+local SettingsScroller = Popups.Settings.Main.ScrollingFrame
+local button = sideMenuSliderButton:Clone()
+button.TextLabel.Text = "No Requests"
+button.Parent = SettingsScroller
+
+if Player:GetAttribute("AutoDecline") then
+	tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+	tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+end
+
+button.Activated:Connect(function()
+	if not Player:GetAttribute("AutoDecline") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+		Player:SetAttribute("AutoDecline",true)
+	elseif Player:GetAttribute("AutoDecline") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos1}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(252, 252, 252)}):Play()
+		Player:SetAttribute("AutoDecline",false)
+	end
+end)
+
+-- services
+local player = game.Players.LocalPlayer
+local tweenService = game:GetService("TweenService")
+
+-- setup button
+local button = sideMenuSliderButton:Clone()
+button.TextLabel.Text = "Play Music"
+button.Parent = SettingsScroller
+
+-- keep state on PlayerGui (mute toggle)
+local stateValue = player:WaitForChild("PlayerGui"):FindFirstChild("MusicMuted")
+if not stateValue then
+	stateValue = Instance.new("BoolValue")
+	stateValue.Name = "MusicMuted"
+	stateValue.Value = true -- ✅ start muted by default
+	stateValue.Parent = player:WaitForChild("PlayerGui")
+end
+
+-- create music object (persistent)
+local music = player.PlayerGui:FindFirstChild("Music")
+if not music then
+	music = Instance.new("Sound")
+	music.Name = "Music"
+	music.Archivable = true
+	music.Parent = player.PlayerGui
+	music.Pitch = 0.50
+	music.Volume = 4
+	music.Looped = false
+end
+
+-- playlist
+local songs = {
+	"http://www.roblox.com/asset/?id=97467721640966",
+	"http://www.roblox.com/asset/?id=93860790271951",
+	"http://www.roblox.com/asset/?id=112701628821467",
+	"http://www.roblox.com/asset/?id=96316701626947",
+	"http://www.roblox.com/asset/?id=114298287061785",
+	"http://www.roblox.com/asset/?id=139601565325748",
+	"http://www.roblox.com/asset/?id=121248061304665",
+	"http://www.roblox.com/asset/?id=108437914817678",
+	"http://www.roblox.com/asset/?id=120732391739487",
+	"http://www.roblox.com/asset/?id=91539221096489",
+	"http://www.roblox.com/asset/?id=106651769830483",
+	"http://www.roblox.com/asset/?id=80950987333696",
+	"http://www.roblox.com/asset/?id=118991592035903",
+	"http://www.roblox.com/asset/?id=114936576125382",
+	"http://www.roblox.com/asset/?id=132757096999957",
+	"http://www.roblox.com/asset/?id=118409000444398",
+	"http://www.roblox.com/asset/?id=127581821853120",
+	"http://www.roblox.com/asset/?id=75609979554342",
+	"http://www.roblox.com/asset/?id=78469146230163",
+	"http://www.roblox.com/asset/?id=115548700064767",
+	"http://www.roblox.com/asset/?id=139398790552962",
+}
+
+-- update indicator UI
+local function updateUI()
+	if stateValue.Value then
+		-- muted (off, grey)
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos1}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(252, 252, 252)}):Play()
+	else
+		-- unmuted (on, green)
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+	end
+end
+
+-- start playlist loop only ONCE
+if not player.PlayerGui:FindFirstChild("MusicLoopRunning") then
+	local marker = Instance.new("BoolValue")
+	marker.Name = "MusicLoopRunning"
+	marker.Value = true
+	marker.Parent = player.PlayerGui
+
+	task.spawn(function()
+		while marker.Value do
+			for _, song in ipairs(songs) do
+				if not marker.Value then break end
+				if not stateValue.Value then
+					music.SoundId = song
+					music:Play()
+					repeat task.wait() until not music.IsPlaying or stateValue.Value
+				else
+					repeat task.wait(0.2) until not stateValue.Value or not marker.Value
+				end
+			end
+		end
+	end)
+end
+
+-- button toggle
+button.Activated:Connect(function()
+	stateValue.Value = not stateValue.Value
+	if stateValue.Value then
+		music:Stop()
+	end
+	updateUI()
+end)
+
+-- apply correct state when UI re-opens
+updateUI()
+
+
+button.Activated:Connect(function()
+	if not Player:GetAttribute("MuteSFX") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+		Player:SetAttribute("MuteSFX",true)
+	elseif Player:GetAttribute("MuteSFX") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos1}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(252, 252, 252)}):Play()
+		Player:SetAttribute("MuteSFX",false)
+	end
+end)
+
+local textbox = sideMenuTextBox:Clone()
+textbox.PlaceholderText = "SFX Volume | 0.1 - 1"
+textbox.Parent = SettingsScroller
+
+textbox.FocusLost:Connect(function()
+	if not tonumber(textbox.Text) or tonumber(textbox.Text) > 1 or tonumber(textbox.Text) < 0.1 then return end
+	Player:SetAttribute("SFXVolume",tonumber(textbox.Text))
+end)
+
+local button = sideMenuSliderButton:Clone()
+button.TextLabel.Text = "Hide Watermark"
+button.Parent = SettingsScroller
+
+if Player:GetAttribute("HideWatermark") then
+	tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+	tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+end
+
+button.Activated:Connect(function()
+	if not Player:GetAttribute("HideWatermark") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+		script.Parent.SocialText.TextTransparency = 1
+		script.Parent.VersionText.TextTransparency = 1
+		Player:SetAttribute("HideWatermark",true)
+	elseif Player:GetAttribute("HideWatermark") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos1}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(252, 252, 252)}):Play()
+		script.Parent.SocialText.TextTransparency = 0
+		script.Parent.VersionText.TextTransparency = 0
+		Player:SetAttribute("HideWatermark",false)
+	end
+end)
+
+local button = sideMenuSliderButton:Clone()
+button.TextLabel.Text = "Hide overhead tags"
+button.Parent = SettingsScroller
+
+if Player:GetAttribute("hideusernames") then
+	tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+	tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+end
+
+button.Activated:Connect(function()
+	if not Player:GetAttribute("hideusernames") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+		usernametags(false)
+		Player:SetAttribute("hideusernames",true)
+	elseif Player:GetAttribute("hideusernames") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos1}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(252, 252, 252)}):Play()
+		usernametags(true)
+		Player:SetAttribute("hideusernames",false)
+	end
+end)
+
+local button = sideMenuSliderButton:Clone()
+button.TextLabel.Text = "Disable Movement in sex"
+button.Parent = SettingsScroller
+
+if Player:GetAttribute("MovementDuringSex") then
+	tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+	tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+end
+
+button.Activated:Connect(function()
+	if not Player:GetAttribute("MovementDuringSex") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+		storage.Remotes.Info:FireServer("Attribute", {"MovementDuringSex",true})
+	elseif Player:GetAttribute("MovementDuringSex") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos1}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(252, 252, 252)}):Play()
+		storage.Remotes.Info:FireServer("Attribute", {"MovementDuringSex",false})
+	end
+end)
+
+local button = sideMenuSliderButton:Clone()
+button.TextLabel.Text = "Remove Accessories"
+button.Parent = SettingsScroller
+
+if Player:GetAttribute("RemoveMorphAccessories") then
+	tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+	tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+end
+
+button.Activated:Connect(function()
+	if not Player:GetAttribute("RemoveMorphAccessories") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos2}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(0, 255, 0)}):Play()
+		storage.Remotes.Info:FireServer("Attribute", {"RemoveMorphAccessories",true})
+	elseif Player:GetAttribute("RemoveMorphAccessories") then
+		tweenService:Create(button.Indicator, ti1, {Position = indicatorPos1}):Play()
+		tweenService:Create(button.Indicator, ti1, {BackgroundColor3 = Color3.fromRGB(252, 252, 252)}):Play()
+		storage.Remotes.Info:FireServer("Attribute", {"RemoveMorphAccessories",false})
+	end
+end)
+
+--\\ colors
+local label = sideMenuLabel:Clone()
+label.Text = "Accessory Colors"
+label.Parent = SettingsScroller
+
+local ColorButton = sideMenuColorBlockButton:Clone()
+ColorButton.TextLabel.Text = "Thigh Highs:"
+ColorButton.ColorBlock.BackgroundColor3 = ThighHighColor
+ColorButton.Parent = SettingsScroller
+ColorButton.Activated:Connect(function()
+	if colorPickerActive then return end
+	colorPickerActive = true
+	local startColor = ThighHighColor
+	local c = colorPicker.New(script.Parent)
+	c:SetColor(startColor)
+	c.Updated:Connect(function(R,G,B)
+		if (R == nil and G == nil and B == nil) then return end
+		ThighHighColor = Color3.fromRGB(R,G,B)
+		ColorButton.ColorBlock.BackgroundColor3 = ThighHighColor
+		storage.Remotes.CosmeticColor:FireServer("ThighHighs",ThighHighColor)
+	end)
+
+	c.Finished:Connect(function()--R,G,B
+		ColorButton.ColorBlock.BackgroundColor3 = ThighHighColor
+		storage.Remotes.CosmeticColor:FireServer("ThighHighs",ThighHighColor)
+		colorPickerActive = false
+	end)
+
+	c.Canceled:Connect(function()
+		ThighHighColor = Color3.fromRGB(255,255,255)
+		ColorButton.ColorBlock.BackgroundColor3 = ThighHighColor
+		storage.Remotes.CosmeticColor:FireServer("ThighHighs",ThighHighColor)
+		colorPickerActive = false
+	end)
+end)
+
+local ColorButton = sideMenuColorBlockButton:Clone()
+ColorButton.TextLabel.Text = "Thigh High Stripes:"
+ColorButton.ColorBlock.BackgroundColor3 = ThighHighStripeColor
+ColorButton.Parent = SettingsScroller
+ColorButton.Activated:Connect(function()
+	if colorPickerActive then return end
+	colorPickerActive = true
+	local startColor = ThighHighColor
+	local c = colorPicker.New(script.Parent)
+	c:SetColor(startColor)
+	c.Updated:Connect(function(R,G,B)
+		if (R == nil and G == nil and B == nil) then return end
+		ThighHighStripeColor = Color3.fromRGB(R,G,B)
+		ColorButton.ColorBlock.BackgroundColor3 = ThighHighStripeColor
+		storage.Remotes.CosmeticColor:FireServer("ThighHighStripes",ThighHighStripeColor)
+	end)
+
+	c.Finished:Connect(function()--R,G,B
+		ColorButton.ColorBlock.BackgroundColor3 = ThighHighStripeColor
+		storage.Remotes.CosmeticColor:FireServer("ThighHighStripes",ThighHighStripeColor)
+		colorPickerActive = false
+	end)
+
+	c.Canceled:Connect(function()
+		ThighHighStripeColor = Color3.fromRGB(0, 0, 0)
+		ColorButton.ColorBlock.BackgroundColor3 = ThighHighStripeColor
+		storage.Remotes.CosmeticColor:FireServer("ThighHighStripes",ThighHighStripeColor)
+		colorPickerActive = false
+	end)
+end)
+
+local ColorButton = sideMenuColorBlockButton:Clone()
+ColorButton.TextLabel.Text = "Bra Color:"
+ColorButton.ColorBlock.BackgroundColor3 = BraColor
+ColorButton.Parent = SettingsScroller
+ColorButton.Activated:Connect(function()
+	if colorPickerActive then return end
+	colorPickerActive = true
+	local startColor = ThighHighColor
+	local c = colorPicker.New(script.Parent)
+	c:SetColor(startColor)
+	c.Updated:Connect(function(R,G,B)
+		if (R == nil and G == nil and B == nil) then return end
+		BraColor = Color3.fromRGB(R,G,B)
+		ColorButton.ColorBlock.BackgroundColor3 = BraColor
+		storage.Remotes.CosmeticColor:FireServer("Bra",BraColor)
+	end)
+
+	c.Finished:Connect(function()--R,G,B
+		ColorButton.ColorBlock.BackgroundColor3 = BraColor
+		storage.Remotes.CosmeticColor:FireServer("Bra",BraColor)
+		colorPickerActive = false
+	end)
+
+	c.Canceled:Connect(function()
+		BraColor = Color3.fromRGB(255,255,255)
+		ColorButton.ColorBlock.BackgroundColor3 = BraColor
+		storage.Remotes.CosmeticColor:FireServer("Bra",BraColor)
+		colorPickerActive = false
+	end)
+end)
+
+local ColorButton = sideMenuColorBlockButton:Clone()
+ColorButton.TextLabel.Text = "Panties Color:"
+ColorButton.ColorBlock.BackgroundColor3 = PantieColor
+ColorButton.Parent = SettingsScroller
+ColorButton.Activated:Connect(function()
+	if colorPickerActive then return end
+	colorPickerActive = true
+	local startColor = ThighHighColor
+	local c = colorPicker.New(script.Parent)
+	c:SetColor(startColor)
+	c.Updated:Connect(function(R,G,B)
+		if (R == nil and G == nil and B == nil) then return end
+		PantieColor = Color3.fromRGB(R,G,B)
+		ColorButton.ColorBlock.BackgroundColor3 = PantieColor
+		storage.Remotes.CosmeticColor:FireServer("Pantie",PantieColor)
+	end)
+
+	c.Finished:Connect(function()--R,G,B
+		ColorButton.ColorBlock.BackgroundColor3 = PantieColor
+		storage.Remotes.CosmeticColor:FireServer("Pantie",PantieColor)
+		colorPickerActive = false
+	end)
+
+	c.Canceled:Connect(function()
+		PantieColor = Color3.fromRGB(255,255,255)
+		ColorButton.ColorBlock.BackgroundColor3 = PantieColor
+		storage.Remotes.CosmeticColor:FireServer("Pantie",PantieColor)
+		colorPickerActive = false
+	end)
+end)
+
+local ColorButton = sideMenuColorBlockButton:Clone()
+ColorButton.TextLabel.Text = "Apron Color:"
+ColorButton.ColorBlock.BackgroundColor3 = ApronColor
+ColorButton.Parent = SettingsScroller
+ColorButton.Activated:Connect(function()
+	if colorPickerActive then return end
+	colorPickerActive = true
+	local startColor = ThighHighColor
+	local c = colorPicker.New(script.Parent)
+	c:SetColor(startColor)
+	c.Updated:Connect(function(R,G,B)
+		if (R == nil and G == nil and B == nil) then return end
+		ApronColor = Color3.fromRGB(R,G,B)
+		ColorButton.ColorBlock.BackgroundColor3 = ApronColor
+		storage.Remotes.CosmeticColor:FireServer("Apron",ApronColor)
+	end)
+
+	c.Finished:Connect(function()--R,G,B
+		ColorButton.ColorBlock.BackgroundColor3 = ApronColor
+		storage.Remotes.CosmeticColor:FireServer("Apron",ApronColor)
+		colorPickerActive = false
+	end)
+
+	c.Canceled:Connect(function()
+		ApronColor = Color3.fromRGB(0, 0, 0)
+		ColorButton.ColorBlock.BackgroundColor3 = ApronColor
+		storage.Remotes.CosmeticColor:FireServer("Apron",ApronColor)
+		colorPickerActive = false
+	end)
+end)
+
+
+local debugt = game:GetService("Workspace"):GetAttribute("StudioDebug")
+
+--\\ key and age
+
+if not debugt then
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+
+	local mainK = script.Parent.MainK
+	local background = script.Parent.Background
+	local keyFrame = mainK.Keyframe
+	local ageFrame = mainK.Ageframe
+	local transitionFrame = mainK.Transition
+
+	local attempts = 1
+
+	function transitionToAgeFrame()
+		local ti = TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut)
+		transitionFrame.Visible = true
+		game:GetService("TweenService"):Create(transitionFrame, ti, {ImageTransparency = 0.7}):Play()
+		wait(0.5)
+		keyFrame.Visible = false
+		ageFrame.Visible = true
+		game:GetService("TweenService"):Create(transitionFrame, ti, {ImageTransparency = 1}):Play()
+	end
+
+	keyFrame.TextButton.Activated:Connect(function()
+		if attempts >= 3 then
+			Player:Kick("join the server for key!")
+		end
+		if storage.Remotes.Key:InvokeServer(tostring(keyFrame.TextBox.Text)) == true then
+			transitionToAgeFrame()
+		else
+			attempts = attempts + 0
+			keyFrame.TextBox.Text = "INCORRECT KEY"
+		end
+	end)
+
+	local minimumAge = 15
+	local maxiumAge = 18
+	local currentAge = 18
+
+	local genderSelected = false
+
+	ageFrame.AgeText.Text = currentAge
+
+	ageFrame.AgeDown.Activated:Connect(function()
+		if currentAge == minimumAge then return end
+		currentAge = currentAge - 1
+		ageFrame.AgeText.Text = tostring(currentAge)
+	end)
+	ageFrame.AgeUp.Activated:Connect(function()
+		if currentAge == maxiumAge then return end
+		currentAge = currentAge + 1
+		if currentAge == 18 then
+			ageFrame.AgeText.Text = "18+"
+		else
+			ageFrame.AgeText.Text = tostring(currentAge)
+		end
+	end)
+
+	function selectGender(gender: string)
+		if genderSelected then return end
+		genderSelected = true
+		if ageFrame.AgeText.Text == "18+" then
+			storage.Remotes.Info:FireServer("age", 18)
+		else
+			storage.Remotes.Info:FireServer("age", ageFrame.AgeText.Text)
+		end
+		storage.Remotes.Info:FireServer("gender", gender)
+		storage.Remotes.Data:InvokeServer()
+		wait(0.3)
+		mainK:ClearAllChildren()
+		mainK.Visible = false
+		mainK:Destroy()
+		background:Destroy()
+	end
+
+	ageFrame.GenderAlvin.Activated:Connect(function()
+		selectGender("M ♂️")
+	end)
+	ageFrame.GenderBomboclart.Activated:Connect(function()
+		selectGender("F ♀️")
+	end)
+	ageFrame.GenderStairs.Activated:Connect(function()
+		selectGender("FB ♀️♂️")
+	end)
+	ageFrame.GenderHeadset.Activated:Connect(function()
+		selectGender("FT ⚧️")
+	end)
+
+	mainK.Visible = true
+	background.Visible = true
+elseif debugt then
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+	game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+end
+
+function sendMessage(Table)
+	game:GetService("StarterGui"):SetCore( "ChatMakeSystemMessage", 
+	{ 
+		Text = Table.Text,
+		Color = Table.Color,
+	})
+end
+
+local vers = storage:WaitForChild("Version",9e9).Value
+Displaying message.txt.
